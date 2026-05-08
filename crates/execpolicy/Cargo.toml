@@ -1,0 +1,12 @@
+[package]
+name = "doubao-execpolicy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Execution policy and approval model parity for Doubao workspace architecture"
+
+[dependencies]
+anyhow.workspace = true
+doubao-protocol = { path = "../protocol", version = "0.8.17" }
+serde.workspace = true

@@ -1,0 +1,474 @@
+# Doubao TUI
+
+> Terminal coding agent for Doubao Seed. It runs from the `doubao` command, streams reasoning blocks, edits local workspaces with approval gates, and includes an auto mode that chooses both model and thinking level per turn.
+
+[简体中文 README](README.zh-CN.md)
+
+## Install
+
+`doubao` is distributed as Rust binaries: the dispatcher command
+(`doubao`) and the companion TUI runtime (`doubao-tui`). Pick whichever
+install path you already use; they all put the same commands on your `PATH`.
+The npm package is an installer/wrapper for the release binaries, not the
+agent runtime itself.
+
+```bash
+# 1. npm — easiest if you already use Node. The package downloads the
+#    matching prebuilt Rust binaries from GitHub Releases.
+npm install -g doubao-tui
+
+# 2. Cargo — no Node needed.
+cargo install doubao-tui-cli --locked   # `doubao` (entry point)
+cargo install doubao-tui     --locked   # `doubao-tui` (TUI binary)
+
+# 3. Homebrew — macOS package manager.
+brew tap Hmbown/doubao-tui
+brew install doubao-tui
+
+# 4. Direct download — no package manager or toolchain.
+#    https://github.com/Hmbown/Doubao-TUI/releases
+#    Prebuilt for Linux x64/ARM64, macOS x64/ARM64, Windows x64.
+```
+
+> In mainland China, speed up the npm path with
+> `--registry=https://registry.npmmirror.com`, or use the
+> [Cargo mirror](#china--mirror-friendly-installation) below.
+
+[![CI](https://github.com/Hmbown/Doubao-TUI/actions/workflows/ci.yml/badge.svg)](https://github.com/Hmbown/Doubao-TUI/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/doubao-tui)](https://www.npmjs.com/package/doubao-tui)
+[![crates.io](https://img.shields.io/crates/v/doubao-tui-cli?label=crates.io)](https://crates.io/crates/doubao-tui-cli)
+[DeepWiki project index](https://deepwiki.com/Hmbown/Doubao-TUI)
+
+![Doubao TUI screenshot](assets/screenshot.png)
+
+---
+
+## What Is It?
+
+Doubao TUI is a coding agent that runs in your terminal. It can read and edit files, run shell commands, search the web, manage git, and coordinate sub-agents from a keyboard-driven TUI.
+
+It is built around Doubao Seed (`doubao-seed-2-0-pro-260215` / `doubao-seed-2-0-lite-260428`), including long-context operation, streaming reasoning blocks, and prefix-cache-aware cost reporting.
+
+### Key Features
+
+- **Auto mode** — `--model auto` / `/model auto` chooses both the model and thinking level for each turn
+- **Thinking-mode streaming** — see Doubao reasoning blocks as the model works
+- **Full tool suite** — file ops, shell execution, git, web search/browse, apply-patch, sub-agents, MCP servers
+- **Long-context operation** — context tracking, manual or configured compaction, and prefix-cache telemetry
+- **Three modes** — Plan (read-only explore), Agent (interactive with approval), YOLO (auto-approved)
+- **Reasoning-effort tiers** — cycle through `off → high → max` with `Shift + Tab`
+- **Session save/resume** — checkpoint and resume long-running sessions
+- **Workspace rollback** — side-git pre/post-turn snapshots with `/restore` and `revert_turn`, without touching your repo's `.git`
+- **Durable task queue** — background tasks can survive restarts
+- **HTTP/SSE runtime API** — `doubao serve --http` for headless agent workflows
+- **MCP protocol** — connect to Model Context Protocol servers for extended tooling; please see [docs/MCP.md](docs/MCP.md)
+- **Native RLM** (`rlm_query`) — run batched analysis through cheap `doubao-seed-2-0-lite-260428` children using the same API client
+- **LSP diagnostics** — inline error/warning surfacing after every edit via rust-analyzer, pyright, typescript-language-server, gopls, clangd
+- **User memory** — optional persistent note file injected into the system prompt for cross-session preferences
+- **Localized UI** — `en`, `ja`, `zh-Hans`, `pt-BR` with auto-detection
+- **Live cost tracking** — per-turn and session-level token usage and cost estimates; cache hit/miss breakdown
+- **Skills system** — composable, installable instruction packs from GitHub with no backend service required
+
+---
+
+## How It's Wired
+
+`doubao` (dispatcher CLI) → `doubao-tui` (companion binary) → ratatui interface ↔ async engine ↔ OpenAI-compatible streaming client. Tool calls route through a typed registry (shell, file ops, git, web, sub-agents, MCP, RLM) and results stream back into the transcript. The engine manages session state, turn tracking, the durable task queue, and an LSP subsystem that feeds post-edit diagnostics into the model's context before the next reasoning step.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full walkthrough.
+
+---
+
+## Quickstart
+
+```bash
+npm install -g doubao-tui
+doubao --version
+doubao --model auto
+```
+
+Prebuilt binaries are published for **Linux x64**, **Linux ARM64** (v0.8.8+), **macOS x64**, **macOS ARM64**, and **Windows x64**. For other targets (musl, riscv64, FreeBSD, etc.), see [Install from source](#install-from-source) or [docs/INSTALL.md](docs/INSTALL.md).
+
+On first launch you'll be prompted for your [Volcengine Ark API key](https://console.volcengine.com/ark/region:ark+cn-beijing/apikey). The key is saved to `~/.doubao/config.toml` so it works from any directory without OS credential prompts.
+
+You can also set it ahead of time:
+
+```bash
+doubao auth set --provider doubao   # saves to ~/.doubao/config.toml
+doubao auth status                    # shows the active credential source
+
+export ARK_API_KEY="YOUR_KEY"         # preferred env var for Volcengine Ark
+export DOUBAO_API_KEY="YOUR_KEY"      # compatible env var alternative
+doubao
+
+doubao doctor                         # verify setup
+```
+
+If `doubao doctor` says the rejected key came from `ARK_API_KEY` or `DOUBAO_API_KEY`, remove
+the stale export from your shell startup file, open a fresh shell, or run
+`doubao auth set --provider doubao`. Use `doubao auth status` to see the
+config, keyring, and env-var source state without printing the key. Saved config
+keys take precedence over the keyring and environment and are easier to rotate.
+
+> To rotate or remove a saved key: `doubao auth clear --provider doubao`.
+
+### Auto Mode
+
+Use `doubao --model auto` or `/model auto` when you want Doubao TUI to decide how much model and reasoning power a turn needs.
+
+Auto mode controls two settings together:
+
+- Model: `doubao-seed-2-0-lite-260428` or `doubao-seed-2-0-pro-260215`
+- Thinking: `off`, `high`, or `max`
+
+Before the real turn is sent, the app makes a small `doubao-seed-2-0-lite-260428` routing call with thinking off. That router looks at the latest request and recent context, then selects a concrete model and thinking level for the real request. Short/simple turns can stay on Flash with thinking off; coding, debugging, release work, architecture, security review, or ambiguous multi-step tasks can move up to Pro and/or higher thinking.
+
+`auto` is local to Doubao TUI. The upstream API never receives `model: "auto"`; it receives the concrete model and thinking setting chosen for that turn. The TUI shows the selected route, and cost tracking is charged against the model that actually ran. If the router call fails or returns an invalid answer, the app falls back to a local heuristic. Sub-agents inherit auto mode unless you assign them an explicit model.
+
+Use a fixed model or fixed thinking level when you want repeatable benchmarking, a strict cost ceiling, or a specific provider/model mapping.
+
+### Linux ARM64 (Raspberry Pi, Asahi, Graviton, HarmonyOS PC)
+
+`npm i -g doubao-tui` works on glibc-based ARM64 Linux from v0.8.8 onward. You can also download prebuilt binaries from the [Releases page](https://github.com/Hmbown/Doubao-TUI/releases) and place them side by side on your `PATH`.
+
+### China / Mirror-friendly Installation
+
+If GitHub or npm downloads are slow from mainland China, use a Cargo registry mirror:
+
+```toml
+# ~/.cargo/config.toml
+[source.crates-io]
+replace-with = "tuna"
+
+[source.tuna]
+registry = "sparse+https://mirrors.tuna.tsinghua.edu.cn/crates.io-index/"
+```
+
+Then install both binaries (the dispatcher delegates to the TUI at runtime):
+
+```bash
+cargo install doubao-tui-cli --locked   # provides `doubao`
+cargo install doubao-tui     --locked   # provides `doubao-tui`
+doubao --version
+```
+
+Prebuilt binaries can also be downloaded from [GitHub Releases](https://github.com/Hmbown/Doubao-TUI/releases). Use `DOUBAO_TUI_RELEASE_BASE_URL` for mirrored release assets.
+
+### Windows (Scoop)
+
+[Scoop](https://scoop.sh) is a Windows package manager. Doubao TUI is listed
+in Scoop's main bucket, but that manifest updates independently and can lag the
+GitHub/npm/Cargo release. Run `scoop update` first, then verify the installed
+version with `doubao --version`:
+
+```bash
+scoop update
+scoop install doubao-tui
+doubao --version
+```
+
+Use npm or direct GitHub release downloads when you need the newest release
+before Scoop's manifest catches up.
+
+
+<details id="install-from-source">
+<summary>Install from source</summary>
+
+Works on any Tier-1 Rust target — including musl, riscv64, FreeBSD, and older ARM64 distros.
+
+```bash
+# Linux build deps (Debian/Ubuntu/RHEL):
+#   sudo apt-get install -y build-essential pkg-config libdbus-1-dev
+#   sudo dnf install -y gcc make pkgconf-pkg-config dbus-devel
+
+git clone https://github.com/Hmbown/Doubao-TUI.git
+cd Doubao-TUI
+
+cargo install --path crates/cli --locked   # requires Rust 1.88+; provides `doubao`
+cargo install --path crates/tui --locked   # provides `doubao-tui`
+```
+
+Both binaries are required. Cross-compilation and platform-specific notes: [docs/INSTALL.md](docs/INSTALL.md).
+
+</details>
+
+### Other API Providers
+
+```bash
+# NVIDIA NIM
+doubao auth set --provider nvidia-nim --api-key "YOUR_NVIDIA_API_KEY"
+doubao --provider nvidia-nim
+
+# Fireworks
+doubao auth set --provider fireworks --api-key "YOUR_FIREWORKS_API_KEY"
+doubao --provider fireworks --model doubao-seed-2-0-pro-260215
+
+# Generic OpenAI-compatible endpoint
+doubao auth set --provider openai --api-key "YOUR_OPENAI_COMPATIBLE_API_KEY"
+OPENAI_BASE_URL="https://openai-compatible.example/seed" doubao --provider openai --model glm-5
+
+# Self-hosted SGLang
+SGLANG_BASE_URL="http://localhost:30000/v1" doubao --provider sglang --model doubao-seed-2-0-lite-260428
+
+# Self-hosted vLLM
+VLLM_BASE_URL="http://localhost:8000/v1" doubao --provider vllm --model doubao-seed-2-0-lite-260428
+
+# Self-hosted Ollama
+ollama pull doubao-coder:1.3b
+doubao --provider ollama --model doubao-coder:1.3b
+```
+
+---
+
+## What's New In v0.8.16
+
+A focused hotfix for RLM, sub-agent visibility, and terminal ownership on top
+of v0.8.15.
+[Full changelog](CHANGELOG.md).
+
+- **RLM no longer has the old 180s wall-clock timeout** — long-input REPL work
+  can keep running while it is still making progress.
+- **RLM reports what happened** — output now includes input size, iteration
+  count, elapsed time, sub-LLM RPC count, and termination state.
+- **RLM chunking is safer for exact answers** — prompts require deterministic
+  Python for counts/aggregation and coverage reporting for whole-input chunks.
+- **Sub-agent visibility is more truthful** — `/subagents`, the transcript, and
+  the right rail include live progress and fanout workers instead of showing
+  false `No agents` or `No active tasks` states.
+- **Sub-agent cards are quieter** — internal scheduler lines are hidden while
+  useful tool activity remains visible.
+- **Sub-agent completion events stay internal** — the parent agent integrates
+  child results without explaining raw sentinel XML back to the user.
+- **Terminal ownership is hardened** — background sub-agents cannot take over
+  the parent terminal, and the TUI restores alternate-screen mode after
+  delegated work drains.
+
+---
+
+## Usage
+
+```bash
+doubao                                         # interactive TUI
+doubao "explain this function"                 # one-shot prompt
+doubao --model doubao-seed-2-0-lite-260428 "summarize"   # model override
+doubao --model auto "fix this bug"             # auto-select model + thinking
+doubao --yolo                                  # auto-approve tools
+doubao auth set --provider doubao            # save API key
+doubao doctor                                  # check setup & connectivity
+doubao doctor --json                           # machine-readable diagnostics
+doubao setup --status                          # read-only setup status
+doubao setup --tools --plugins                 # scaffold tool/plugin dirs
+doubao models                                  # list live API models
+doubao sessions                                # list saved sessions
+doubao resume --last                           # resume the most recent session in this workspace
+doubao resume <SESSION_ID>                     # resume a specific session by UUID
+doubao fork <SESSION_ID>                       # fork a session at a chosen turn
+doubao serve --http                            # HTTP/SSE API server
+doubao serve --acp                             # ACP stdio adapter for Zed/custom agents
+doubao pr <N>                                  # fetch PR and pre-seed review prompt
+doubao mcp list                                # list configured MCP servers
+doubao mcp validate                            # validate MCP config/connectivity
+doubao mcp-server                              # run dispatcher MCP stdio server
+doubao update                                  # check for and apply binary updates
+```
+
+### Zed / ACP
+
+Doubao can run as a custom Agent Client Protocol server for editors that
+spawn local ACP agents over stdio. In Zed, add a custom agent server:
+
+```json
+{
+  "agent_servers": {
+    "Doubao": {
+      "type": "custom",
+      "command": "doubao",
+      "args": ["serve", "--acp"],
+      "env": {}
+    }
+  }
+}
+```
+
+The first ACP slice supports new sessions and prompt responses through your
+existing Doubao config/API key. Tool-backed editing and checkpoint replay are
+not exposed through ACP yet.
+
+### Keyboard Shortcuts
+
+| Key | Action |
+|---|---|
+| `Tab` | Complete `/` or `@` entries; while running, queue draft as follow-up; otherwise cycle mode |
+| `Shift+Tab` | Cycle reasoning-effort: off → high → max |
+| `F1` | Searchable help overlay |
+| `Esc` | Back / dismiss |
+| `Ctrl+K` | Command palette |
+| `Ctrl+R` | Resume an earlier session |
+| `Alt+R` | Search prompt history and recover cleared drafts |
+| `Ctrl+S` | Stash current draft (`/stash list`, `/stash pop` to recover) |
+| `@path` | Attach file/directory context in composer |
+| `↑` (at composer start) | Select attachment row for removal |
+
+Full shortcut catalog: [docs/KEYBINDINGS.md](docs/KEYBINDINGS.md).
+
+---
+
+## Modes
+
+| Mode | Behavior |
+| --- | --- |
+| **Plan** 🔍 | Read-only investigation — model explores and proposes a plan (`update_plan` + `checklist_write`) before making changes |
+| **Agent** 🤖 | Default interactive mode — multi-step tool use with approval gates; model outlines work via `checklist_write` |
+| **YOLO** ⚡ | Auto-approve all tools in a trusted workspace; still maintains plan and checklist for visibility |
+
+---
+
+## Configuration
+
+User config: `~/.doubao/config.toml`. Project overlay: `<workspace>/.doubao/config.toml` (denied: `api_key`, `base_url`, `provider`, `mcp_config_path`). [config.example.toml](config.example.toml) has every option.
+
+Key environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `ARK_API_KEY` | Volcengine Ark API key, preferred |
+| `DOUBAO_API_KEY` | Compatible API key fallback |
+| `DOUBAO_BASE_URL` | API base URL |
+| `DOUBAO_HTTP_HEADERS` | Optional custom model request headers, e.g. `X-Model-Provider-Id=your-model-provider` |
+| `DOUBAO_MODEL` | Default model |
+| `DOUBAO_STREAM_IDLE_TIMEOUT_SECS` | Stream idle timeout in seconds, default `300`, clamped to `1..=3600` |
+| `DOUBAO_PROVIDER` | `doubao` (default), `doubao-cn`, `nvidia-nim`, `openai`, `openrouter`, `novita`, `fireworks`, `sglang`, `vllm`, `ollama` |
+| `DOUBAO_PROFILE` | Config profile name |
+| `DOUBAO_MEMORY` | Set to `on` to enable user memory |
+| `NVIDIA_API_KEY` / `OPENAI_API_KEY` / `OPENROUTER_API_KEY` / `NOVITA_API_KEY` / `FIREWORKS_API_KEY` / `SGLANG_API_KEY` / `VLLM_API_KEY` / `OLLAMA_API_KEY` | Provider auth |
+| `OPENAI_BASE_URL` / `OPENAI_MODEL` | Generic OpenAI-compatible endpoint and model ID |
+| `SGLANG_BASE_URL` | Self-hosted SGLang endpoint |
+| `VLLM_BASE_URL` | Self-hosted vLLM endpoint |
+| `OLLAMA_BASE_URL` | Self-hosted Ollama endpoint |
+| `OLLAMA_MODEL` | Self-hosted Ollama model tag |
+| `NO_ANIMATIONS=1` | Force accessibility mode at startup |
+| `SSL_CERT_FILE` | Custom CA bundle for corporate proxies |
+
+Set `locale` in `settings.toml`, use `/config locale zh-Hans`, or rely on `LC_ALL`/`LANG` to choose UI chrome and the default natural language sent to Doubao Seed models. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) and [docs/MCP.md](docs/MCP.md).
+
+---
+
+## Models & Pricing
+
+| Model | Context | Input (cache hit) | Input (cache miss) | Output |
+|---|---|---|---|---|
+| `doubao-seed-2-0-pro-260215` | 256K | See Ark pricing | See Ark pricing | See Ark pricing |
+| `doubao-seed-2-0-lite-260428` | 256K | See Ark pricing | See Ark pricing | See Ark pricing |
+
+Doubao TUI defaults to Volcengine Ark at `https://ark.cn-beijing.volces.com/api/v3`.
+
+NVIDIA NIM variants use your NVIDIA account terms.
+
+> [!Note]
+> For the latest doubao-seed-2-0-pro-260215 pricing, including the current 75% discount valid until 15:59 UTC on 31 May 2026, please consult the official [Doubao pricing page](https://www.volcengine.com/docs/82379/1399009/zh-cn/quick_start/pricing). All rates listed in the README correspond to the officially published values.
+
+---
+
+## Publishing Your Own Skill
+
+Doubao TUI discovers skills from workspace directories (`.agents/skills` → `skills` → `.opencode/skills` → `.claude/skills` → `.cursor/skills`) and global directories (`~/.agents/skills` → `~/.claude/skills` → `~/.doubao/skills`). Each skill is a directory with a `SKILL.md` file:
+
+```text
+~/.agents/skills/my-skill/
+└── SKILL.md
+```
+
+Frontmatter required:
+
+```markdown
+---
+name: my-skill
+description: Use this when Doubao should follow my custom workflow.
+---
+
+# My Skill
+Instructions for the agent go here.
+```
+
+Commands: `/skills` (list), `/skill <name>` (activate), `/skill new` (scaffold), `/skill install github:<owner>/<repo>` (community), `/skill update` / `uninstall` / `trust`. Community installs from GitHub require no backend service. Installed skills appear in the model-visible session context; the agent can auto-select relevant skills via the `load_skill` tool when your task matches their descriptions.
+
+---
+
+## Documentation
+
+| Doc | Topic |
+|---|---|
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Codebase internals |
+| [CONFIGURATION.md](docs/CONFIGURATION.md) | Full config reference |
+| [MODES.md](docs/MODES.md) | Plan / Agent / YOLO modes |
+| [MCP.md](docs/MCP.md) | Model Context Protocol integration |
+| [RUNTIME_API.md](docs/RUNTIME_API.md) | HTTP/SSE API server |
+| [INSTALL.md](docs/INSTALL.md) | Platform-specific install guide |
+| [MEMORY.md](docs/MEMORY.md) | User memory feature guide |
+| [SUBAGENTS.md](docs/SUBAGENTS.md) | Sub-agent role taxonomy and lifecycle |
+| [KEYBINDINGS.md](docs/KEYBINDINGS.md) | Full shortcut catalog |
+| [RELEASE_RUNBOOK.md](docs/RELEASE_RUNBOOK.md) | Release process |
+| [LOCALIZATION.md](docs/LOCALIZATION.md) | UI locale matrix & switching |
+| [OPERATIONS_RUNBOOK.md](docs/OPERATIONS_RUNBOOK.md) | Ops & recovery |
+
+Full Changelog: [CHANGELOG.md](CHANGELOG.md).
+
+---
+
+## Thanks
+
+This project ships with help from a growing community of contributors:
+
+- **[merchloubna70-dot](https://github.com/merchloubna70-dot)** — 28 PRs spanning features, fixes, and VS Code extension scaffolding (#645–#681)
+- **[WyxBUPT-22](https://github.com/WyxBUPT-22)** — Markdown rendering for tables, bold/italic, and horizontal rules (#579)
+- **[loongmiaow-pixel](https://github.com/loongmiaow-pixel)** — Windows + China install documentation (#578)
+- **[20bytes](https://github.com/20bytes)** — User memory docs and help polish (#569)
+- **[staryxchen](https://github.com/staryxchen)** — glibc compatibility preflight (#556)
+- **[Vishnu1837](https://github.com/Vishnu1837)** — glibc compatibility improvements (#565)
+- **[shentoumengxin](https://github.com/shentoumengxin)** — Shell `cwd` boundary validation (#524)
+- **[toi500](https://github.com/toi500)** — Windows paste fix report
+- **[xsstomy](https://github.com/xsstomy)** — Terminal startup repaint report
+- **[melody0709](https://github.com/melody0709)** — Slash-prefix Enter activation report
+- **[lloydzhou](https://github.com/lloydzhou)** and **[jeoor](https://github.com/jeoor)** — Compaction cost reports; lloydzhou also contributed deterministic environment context (#813, #922)
+- **[Agent-Skill-007](https://github.com/Agent-Skill-007)** — README clarity pass (#685)
+- **[woyxiang](https://github.com/woyxiang)** — Windows install documentation (#696)
+- **[wangfeng](mailto:wangfengcsu@qq.com)** — Pricing/discount info update (#692)
+- **[zichen0116](https://github.com/zichen0116)** — CODE_OF_CONDUCT.md (#686)
+- **[dfwqdyl-ui](https://github.com/dfwqdyl-ui)** — model ID case-sensitivity compatibility report (#729)
+- **[Oliver-ZPLiu](https://github.com/Oliver-ZPLiu)** — stale `working...` state bug report and Windows clipboard fallback (#738, #850)
+- **[reidliu41](https://github.com/reidliu41)** — resume hint, workspace trust persistence, and Ollama provider support (#863, #870, #921)
+- **[xieshutao](https://github.com/xieshutao)** — plain Markdown skill fallback (#869)
+- **[GK012](https://github.com/GK012)** — npm wrapper `--version` fallback (#885)
+- **[y0sif](https://github.com/y0sif)** — parent turn-loop wakeup after direct child sub-agent completion (#901)
+- **[mac119](https://github.com/mac119)** and **[leo119](https://github.com/leo119)** — `doubao update` command documentation (#838, #917)
+- **[dumbjack](https://github.com/dumbjack)** / **浩淼的mac** — command-safety null-byte hardening (#706, #918)
+- **macworkers** — fork confirmation with the new session id (#600, #919)
+- **zero** and **[zerx-lab](https://github.com/zerx-lab)** — notification condition config and richer OSC 9 notification body (#820, #920)
+- **[chnjames](https://github.com/chnjames)** — cached @mention completions and config recovery polish (#849, #927)
+- **[angziii](https://github.com/angziii)** — config safety, async cleanup, Docker hardening, and command-safety fixes (#822, #824, #827, #831, #833, #835, #837)
+- **[elowen53](https://github.com/elowen53)** — UTF-8 decoding and deterministic test coverage (#825, #840)
+- **[wdw8276](https://github.com/wdw8276)** — `/rename` command for custom session titles (#836)
+- **[banqii](https://github.com/banqii)** — `.cursor/skills` discovery path support (#817)
+- **[junskyeed](https://github.com/junskyeed)** — dynamic `max_tokens` calculation for API requests (#826)
+- **Hafeez Pizofreude** — SSRF protection in `fetch_url` and Star History chart
+- **Unic (YuniqueUnic)** — Schema-driven config UI (TUI + web)
+- **Jason** — SSRF security hardening
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests welcome — check the [open issues](https://github.com/Hmbown/Doubao-TUI/issues) for good first contributions.
+
+Support: [Buy me a coffee](https://www.buymeacoffee.com/hmbown).
+
+> [!Note]
+> *Not affiliated with Doubao Inc.*
+
+## License
+
+[MIT](LICENSE)
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/chart?repos=Hmbown/Doubao-TUI&type=date&legend=top-left)](https://www.star-history.com/?repos=Hmbown%2FDoubao-TUI&type=date&logscale=&legend=top-left)

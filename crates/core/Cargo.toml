@@ -1,0 +1,21 @@
+[package]
+name = "doubao-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Core runtime boundaries for Doubao workspace architecture"
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+doubao-agent = { path = "../agent", version = "0.8.17" }
+doubao-config = { path = "../config", version = "0.8.17" }
+doubao-execpolicy = { path = "../execpolicy", version = "0.8.17" }
+doubao-hooks = { path = "../hooks", version = "0.8.17" }
+doubao-mcp = { path = "../mcp", version = "0.8.17" }
+doubao-protocol = { path = "../protocol", version = "0.8.17" }
+doubao-state = { path = "../state", version = "0.8.17" }
+doubao-tools = { path = "../tools", version = "0.8.17" }
+serde_json.workspace = true
+uuid.workspace = true

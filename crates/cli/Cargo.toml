@@ -1,0 +1,33 @@
+[package]
+name = "doubao-tui-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Codex-style CLI facade for Doubao workspace architecture"
+
+[[bin]]
+name = "doubao"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+clap_complete.workspace = true
+doubao-agent = { path = "../agent", version = "0.8.17" }
+doubao-app-server = { path = "../app-server", version = "0.8.17" }
+doubao-config = { path = "../config", version = "0.8.17" }
+doubao-execpolicy = { path = "../execpolicy", version = "0.8.17" }
+doubao-mcp = { path = "../mcp", version = "0.8.17" }
+doubao-secrets = { path = "../secrets", version = "0.8.17" }
+doubao-state = { path = "../state", version = "0.8.17" }
+chrono.workspace = true
+dirs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+sha2.workspace = true
+tempfile = "3.16"
+tracing.workspace = true
+
+[dev-dependencies]

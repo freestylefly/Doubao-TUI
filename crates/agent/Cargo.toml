@@ -1,0 +1,11 @@
+[package]
+name = "doubao-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Model/provider registry and fallback strategy for Doubao workspace architecture"
+
+[dependencies]
+doubao-config = { path = "../config", version = "0.8.17" }
+serde.workspace = true
