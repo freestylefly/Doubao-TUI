@@ -417,6 +417,8 @@ Full Changelog: [CHANGELOG.md](CHANGELOG.md).
 
 ## Thanks
 
+Special thanks to [DeepSeek-TUI](https://github.com/Hmbown/DeepSeek-TUI), the open-source project that Doubao TUI is forked from. This fork preserves the MIT license and upstream attribution while adapting the CLI, provider defaults, docs, and release flow for Doubao / Volcengine Ark.
+
 This project ships with help from a growing community of contributors:
 
 - **[merchloubna70-dot](https://github.com/merchloubna70-dot)** — 28 PRs spanning features, fixes, and VS Code extension scaffolding (#645–#681)
@@ -465,10 +467,16 @@ Support: [Buy me a coffee](https://www.buymeacoffee.com/hmbown).
 > [!Note]
 > *Not affiliated with Doubao Inc.*
 
-## License
-
-[MIT](LICENSE)
-
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/chart?repos=freestylefly/Doubao-TUI&type=date&legend=top-left)](https://www.star-history.com/?repos=freestylefly%2FDoubao-TUI&type=date&logscale=&legend=top-left)
+[![Star History Chart](https://api.star-history.com/svg?repos=freestylefly/Doubao-TUI&type=Date)](https://star-history.com/#freestylefly/Doubao-TUI&Date)
+
+## WeChat Official Account
+
+Search **苍何** on WeChat or scan the QR code below to follow Canghe's original WeChat official account. Reply with **AI** to get more AI prompt learning resources.
+
+![Canghe WeChat Official Account](data/images/公众号.png)
+
+## 📜 License
+
+This project is open source under the [MIT License](LICENSE). You can use, modify, distribute, and build on it freely while preserving the license notice.
