@@ -3,15 +3,15 @@
   "version": "0.8.17",
   "doubaoBinaryVersion": "0.8.17",
   "description": "Install and run doubao and doubao-tui binaries from GitHub release artifacts.",
-  "author": "Hmbown",
+  "author": "freestylefly",
   "license": "MIT",
-  "homepage": "https://github.com/Hmbown/Doubao-TUI",
+  "homepage": "https://github.com/freestylefly/Doubao-TUI",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Hmbown/Doubao-TUI.git"
+    "url": "https://github.com/freestylefly/Doubao-TUI.git"
   },
   "bugs": {
-    "url": "https://github.com/Hmbown/Doubao-TUI/issues"
+    "url": "https://github.com/freestylefly/Doubao-TUI/issues"
   },
   "keywords": [
     "doubao",

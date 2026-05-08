@@ -42,7 +42,7 @@ pub fn note(app: &mut App, content: Option<&str>) -> CommandResult {
     };
 
     // Write separator and note content
-    if let Err(e) = writeln!(file, "\n---\n{}", note_content) {
+    if let Err(e) = writeln!(file, "\n---\n{note_content}") {
         return CommandResult::error(format!("Failed to write note: {e}"));
     }
 

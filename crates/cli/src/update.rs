@@ -1,7 +1,7 @@
 //! Self-update for the `doubao` binary.
 //!
 //! The `update` subcommand fetches the latest release from
-//! `github.com/Hmbown/Doubao-TUI/releases/latest`, downloads the
+//! `github.com/freestylefly/Doubao-TUI/releases/latest`, downloads the
 //! platform-correct binary, verifies its SHA256 checksum, and atomically
 //! replaces the currently running binary.
 
@@ -142,7 +142,7 @@ struct Asset {
 
 /// Fetch the latest release metadata from GitHub.
 fn fetch_latest_release() -> Result<Release> {
-    let url = "https://api.github.com/repos/Hmbown/Doubao-TUI/releases/latest";
+    let url = "https://api.github.com/repos/freestylefly/Doubao-TUI/releases/latest";
     let output = Command::new("curl")
         .args([
             "-sSfL",

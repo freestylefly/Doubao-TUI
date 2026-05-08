@@ -74,12 +74,12 @@ function buildFromSourceHint() {
     "",
     "Or build from a checkout:",
     "",
-    "  git clone https://github.com/Hmbown/Doubao-TUI.git",
+    "  git clone https://github.com/freestylefly/Doubao-TUI.git",
     "  cd Doubao-TUI",
     "  cargo install --path crates/cli --locked",
     "  cargo install --path crates/tui --locked",
     "",
-    "See https://github.com/Hmbown/Doubao-TUI/blob/main/docs/INSTALL.md",
+    "See https://github.com/freestylefly/Doubao-TUI/blob/main/docs/INSTALL.md",
   ].join("\n");
 }
 

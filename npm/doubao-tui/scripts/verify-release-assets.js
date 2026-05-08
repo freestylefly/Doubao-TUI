@@ -19,7 +19,7 @@ function resolveBinaryVersion() {
 }
 
 function resolveRepo() {
-  return process.env.DOUBAO_TUI_GITHUB_REPO || process.env.DOUBAO_GITHUB_REPO || "Hmbown/Doubao-TUI";
+  return process.env.DOUBAO_TUI_GITHUB_REPO || process.env.DOUBAO_GITHUB_REPO || "freestylefly/Doubao-TUI";
 }
 
 function requestStatus(url, method = "HEAD", redirects = 0) {

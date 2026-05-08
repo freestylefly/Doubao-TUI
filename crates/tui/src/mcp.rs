@@ -613,10 +613,7 @@ impl McpConnection {
                 reader: tokio::io::BufReader::new(stdout),
             })
         } else {
-            anyhow::bail!(
-                "MCP server '{}' config must have either 'command' or 'url'",
-                name
-            );
+            anyhow::bail!("MCP server '{name}' config must have either 'command' or 'url'");
         };
 
         let mut conn = Self {
@@ -1102,7 +1099,7 @@ impl McpPool {
                 // Format: mcp_{server}_{resource_name}
                 // Note: resource names might contain spaces, we should probably slugify them
                 let safe_name = resource.name.replace(' ', "_").to_lowercase();
-                resources.push((format!("mcp_{}_{}", server, safe_name), resource));
+                resources.push((format!("mcp_{server}_{safe_name}"), resource));
             }
         }
         resources
@@ -1115,7 +1112,7 @@ impl McpPool {
         for (server, conn) in &self.connections {
             for template in conn.resource_templates() {
                 let safe_name = template.name.replace(' ', "_").to_lowercase();
-                templates.push((format!("mcp_{}_{}", server, safe_name), template));
+                templates.push((format!("mcp_{server}_{safe_name}"), template));
             }
         }
         templates
@@ -1234,11 +1231,11 @@ impl McpPool {
     /// Parse a prefixed name into (server_name, tool_name)
     fn parse_prefixed_name<'a>(&self, prefixed_name: &'a str) -> Result<(&'a str, &'a str)> {
         if !prefixed_name.starts_with("mcp_") {
-            anyhow::bail!("Invalid MCP tool name: {}", prefixed_name);
+            anyhow::bail!("Invalid MCP tool name: {prefixed_name}");
         }
         let rest = &prefixed_name[4..];
         let Some((server, tool)) = rest.split_once('_') else {
-            anyhow::bail!("Invalid MCP tool name format: {}", prefixed_name);
+            anyhow::bail!("Invalid MCP tool name format: {prefixed_name}");
         };
         Ok((server, tool))
     }

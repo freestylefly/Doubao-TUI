@@ -973,8 +973,8 @@ Welcome — and thank you.
   timeout.
 - **CI workflow cleanup** (#507) — pruned three duplicated/dead
   workflows (`crates-publish.yml`, `parity.yml`, `publish-npm.yml`);
-  `release.yml` `build` job now allows `parity` to be skipped on
-  manual `workflow_dispatch`; release-runbook reconciled.
+  the release build job now allows `parity` to be skipped on manual
+  `workflow_dispatch`; release-runbook reconciled.
 - **Slash-menu layout jitter on Windows** — typing through a
   `/foo` autocomplete used to shrink the matched-entry count,
   which shrank the composer height every keystroke, which forced
@@ -1023,7 +1023,7 @@ Welcome — and thank you.
 ### Releases
 - npm wrapper publish remains manual (npm 2FA OTP requirement).
 - GitHub release automation depends on `RELEASE_TAG_PAT` secret —
-  without it `auto-tag.yml` creates the tag but `release.yml`
+  without it `auto-tag.yml` creates the tag but the publish workflow
   doesn't fire.
 
 ## [0.8.7] - 2026-05-03
@@ -1445,7 +1445,7 @@ Welcome — and thank you.
 - Multi-turn tool calls on thinking-mode models no longer return HTTP 400. Every assistant message in the conversation now carries `reasoning_content` when thinking is enabled — not just tool-call rounds — matching Doubao's actual API validation, which rejects any assistant message missing the field even though the docs describe non-tool-call reasoning as "ignored".
 - Added a final-pass wire-payload sanitizer in the chat-completions client that forces a non-empty `reasoning_content` placeholder onto any assistant message still missing one at request time. This is the last line of defense after engine-side and build-side substitution, so sessions restored from older checkpoints, sub-agents that append messages directly, and cached prefix mismatches all produce a valid request.
 - On a `reasoning_content`-related 400, the client now logs the offending message indices to make future regressions diagnosable.
-- Stripped phantom `web.run` references from prompts and the `web_search` tool surface ([#25](https://github.com/Hmbown/Doubao-TUI/issues/25)).
+- Stripped phantom `web.run` references from prompts and the `web_search` tool surface ([#25](https://github.com/freestylefly/Doubao-TUI/issues/25)).
 
 ### Changed
 - Header/UI widget refactor in the TUI (`crates/tui/src/tui/ui.rs`, `widgets/header.rs`) — internal cleanup, no user-visible behavior change.
@@ -1941,44 +1941,44 @@ Welcome — and thank you.
 - Hooks system and config profiles
 - Example skills and launch assets
 
-[Unreleased]: https://github.com/Hmbown/Doubao-TUI/compare/v0.8.0...HEAD
-[0.8.0]: https://github.com/Hmbown/Doubao-TUI/compare/v0.7.9...v0.8.0
-[0.7.9]: https://github.com/Hmbown/Doubao-TUI/compare/v0.7.8...v0.7.9
-[0.7.8]: https://github.com/Hmbown/Doubao-TUI/compare/v0.7.7...v0.7.8
-[0.7.7]: https://github.com/Hmbown/Doubao-TUI/compare/v0.7.6...v0.7.7
-[0.7.6]: https://github.com/Hmbown/Doubao-TUI/compare/v0.7.5...v0.7.6
-[0.6.1]: https://github.com/Hmbown/Doubao-TUI/compare/v0.6.0...v0.6.1
-[0.6.0]: https://github.com/Hmbown/Doubao-TUI/compare/v0.4.9...v0.6.0
-[0.4.9]: https://github.com/Hmbown/Doubao-TUI/compare/v0.4.8...v0.4.9
-[0.4.8]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.33...v0.4.8
-[0.3.33]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.32...v0.3.33
-[0.3.32]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.31...v0.3.32
-[0.3.31]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.28...v0.3.31
-[0.3.28]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.27...v0.3.28
-[0.3.23]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.22...v0.3.23
-[0.3.22]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.21...v0.3.22
-[0.3.21]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.17...v0.3.21
-[0.3.17]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.16...v0.3.17
-[0.3.16]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.14...v0.3.16
-[0.3.14]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.13...v0.3.14
-[0.3.13]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.12...v0.3.13
-[0.3.12]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.11...v0.3.12
-[0.3.11]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.10...v0.3.11
-[0.3.10]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.6...v0.3.10
-[0.3.6]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.5...v0.3.6
-[0.3.5]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.4...v0.3.5
-[0.3.4]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.3...v0.3.4
-[0.3.3]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.2...v0.3.3
-[0.3.2]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.1...v0.3.2
-[0.3.1]: https://github.com/Hmbown/Doubao-TUI/compare/v0.3.0...v0.3.1
-[0.3.0]: https://github.com/Hmbown/Doubao-TUI/compare/v0.2.2...v0.3.0
-[0.2.2]: https://github.com/Hmbown/Doubao-TUI/compare/v0.2.0...v0.2.2
-[0.2.0]: https://github.com/Hmbown/Doubao-TUI/releases/tag/v0.2.0
-[0.0.2]: https://github.com/Hmbown/Doubao-TUI/releases/tag/v0.0.2
-[0.0.1]: https://github.com/Hmbown/Doubao-TUI/releases/tag/v0.0.1
-[0.1.9]: https://github.com/Hmbown/Doubao-TUI/compare/v0.1.8...v0.1.9
-[0.1.8]: https://github.com/Hmbown/Doubao-TUI/compare/v0.1.7...v0.1.8
-[0.1.7]: https://github.com/Hmbown/Doubao-TUI/compare/v0.1.6...v0.1.7
-[0.1.6]: https://github.com/Hmbown/Doubao-TUI/compare/v0.1.5...v0.1.6
-[0.1.5]: https://github.com/Hmbown/Doubao-TUI/compare/v0.1.0...v0.1.5
-[0.1.0]: https://github.com/Hmbown/Doubao-TUI/releases/tag/v0.1.0
+[Unreleased]: https://github.com/freestylefly/Doubao-TUI/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/freestylefly/Doubao-TUI/compare/v0.7.9...v0.8.0
+[0.7.9]: https://github.com/freestylefly/Doubao-TUI/compare/v0.7.8...v0.7.9
+[0.7.8]: https://github.com/freestylefly/Doubao-TUI/compare/v0.7.7...v0.7.8
+[0.7.7]: https://github.com/freestylefly/Doubao-TUI/compare/v0.7.6...v0.7.7
+[0.7.6]: https://github.com/freestylefly/Doubao-TUI/compare/v0.7.5...v0.7.6
+[0.6.1]: https://github.com/freestylefly/Doubao-TUI/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/freestylefly/Doubao-TUI/compare/v0.4.9...v0.6.0
+[0.4.9]: https://github.com/freestylefly/Doubao-TUI/compare/v0.4.8...v0.4.9
+[0.4.8]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.33...v0.4.8
+[0.3.33]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.32...v0.3.33
+[0.3.32]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.31...v0.3.32
+[0.3.31]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.28...v0.3.31
+[0.3.28]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.27...v0.3.28
+[0.3.23]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.22...v0.3.23
+[0.3.22]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.21...v0.3.22
+[0.3.21]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.17...v0.3.21
+[0.3.17]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.16...v0.3.17
+[0.3.16]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.14...v0.3.16
+[0.3.14]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.13...v0.3.14
+[0.3.13]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.12...v0.3.13
+[0.3.12]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.11...v0.3.12
+[0.3.11]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.10...v0.3.11
+[0.3.10]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.6...v0.3.10
+[0.3.6]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.5...v0.3.6
+[0.3.5]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.4...v0.3.5
+[0.3.4]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.3...v0.3.4
+[0.3.3]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.2...v0.3.3
+[0.3.2]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.1...v0.3.2
+[0.3.1]: https://github.com/freestylefly/Doubao-TUI/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/freestylefly/Doubao-TUI/compare/v0.2.2...v0.3.0
+[0.2.2]: https://github.com/freestylefly/Doubao-TUI/compare/v0.2.0...v0.2.2
+[0.2.0]: https://github.com/freestylefly/Doubao-TUI/releases/tag/v0.2.0
+[0.0.2]: https://github.com/freestylefly/Doubao-TUI/releases/tag/v0.0.2
+[0.0.1]: https://github.com/freestylefly/Doubao-TUI/releases/tag/v0.0.1
+[0.1.9]: https://github.com/freestylefly/Doubao-TUI/compare/v0.1.8...v0.1.9
+[0.1.8]: https://github.com/freestylefly/Doubao-TUI/compare/v0.1.7...v0.1.8
+[0.1.7]: https://github.com/freestylefly/Doubao-TUI/compare/v0.1.6...v0.1.7
+[0.1.6]: https://github.com/freestylefly/Doubao-TUI/compare/v0.1.5...v0.1.6
+[0.1.5]: https://github.com/freestylefly/Doubao-TUI/compare/v0.1.0...v0.1.5
+[0.1.0]: https://github.com/freestylefly/Doubao-TUI/releases/tag/v0.1.0

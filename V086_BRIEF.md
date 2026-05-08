@@ -2,7 +2,7 @@
 
 This is a structured brief for another AI (Claude Opus, Doubao Seed, or similar) to
 understand the full v0.8.6 scope and begin implementation. The repo is
-`github.com/Hmbown/Doubao-TUI` — Rust workspace, TUI coding agent for Doubao Seed.
+`github.com/freestylefly/Doubao-TUI` — Rust workspace, TUI coding agent for Doubao Seed.
 
 **Branch**: create `feat/v0.8.6` from `main` (current HEAD at v0.8.5 tag).
 **All 23 issues are tagged `v0.8.6`** and live in the repo's GitHub Issues.
@@ -135,7 +135,7 @@ Read `AGENTS.md` and `CLAUDE.md` in the repo root for build/test commands.
 
 ## Key Resources
 
-- Repo: `https://github.com/Hmbown/Doubao-TUI`
+- Repo: `https://github.com/freestylefly/Doubao-TUI`
 - Architecture: `docs/ARCHITECTURE.md`
 - Config reference: `docs/CONFIGURATION.md`
 - CLI: `gh issue list --label v0.8.6 --json number,title,body` for full issue text

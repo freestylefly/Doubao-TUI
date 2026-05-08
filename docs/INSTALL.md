@@ -132,16 +132,16 @@ is fastest from your network.
 ## 4. Manual download from GitHub Releases
 
 Grab the matching pair of binaries for your platform from the
-[Releases page](https://github.com/Hmbown/Doubao-TUI/releases) and drop them
+[Releases page](https://github.com/freestylefly/Doubao-TUI/releases) and drop them
 side by side into a directory on your `PATH` (e.g. `~/.local/bin`):
 
 ```bash
 # Linux ARM64 example
 mkdir -p ~/.local/bin
 curl -L -o ~/.local/bin/doubao      \
-    https://github.com/Hmbown/Doubao-TUI/releases/latest/download/doubao-linux-arm64
+    https://github.com/freestylefly/Doubao-TUI/releases/latest/download/doubao-linux-arm64
 curl -L -o ~/.local/bin/doubao-tui  \
-    https://github.com/Hmbown/Doubao-TUI/releases/latest/download/doubao-tui-linux-arm64
+    https://github.com/freestylefly/Doubao-TUI/releases/latest/download/doubao-tui-linux-arm64
 chmod +x ~/.local/bin/doubao ~/.local/bin/doubao-tui
 doubao --version
 ```
@@ -150,7 +150,7 @@ Verify integrity against the per-release SHA-256 manifest:
 
 ```bash
 curl -L -o /tmp/doubao-artifacts-sha256.txt \
-    https://github.com/Hmbown/Doubao-TUI/releases/latest/download/doubao-artifacts-sha256.txt
+    https://github.com/freestylefly/Doubao-TUI/releases/latest/download/doubao-artifacts-sha256.txt
 ( cd ~/.local/bin && sha256sum -c /tmp/doubao-artifacts-sha256.txt --ignore-missing )
 ```
 
@@ -191,7 +191,7 @@ LoongArch, FreeBSD, and pre-2024 ARM64 distros.
 ### Build and install
 
 ```bash
-git clone https://github.com/Hmbown/Doubao-TUI.git
+git clone https://github.com/freestylefly/Doubao-TUI.git
 cd Doubao-TUI
 
 cargo install --path crates/cli --locked   # provides `doubao`
@@ -294,7 +294,7 @@ that session and run `cargo build` from the project root.
 **Build**
 
 ```bash
-git clone https://github.com/Hmbown/Doubao-TUI.git
+git clone https://github.com/freestylefly/Doubao-TUI.git
 cd Doubao-TUI
 set CARGO_HTTP_CHECK_REVOKE=false   # may be needed behind some Chinese ISPs
 cargo build --release
@@ -330,7 +330,7 @@ cargo install doubao-tui     --locked
 
 ### `doubao update` reports `no asset found for platform doubao-linux-aarch64`
 
-This is [#503](https://github.com/Hmbown/Doubao-TUI/issues/503) in v0.8.7 —
+This is [#503](https://github.com/freestylefly/Doubao-TUI/issues/503) in v0.8.7 —
 the self-updater used Rust's `aarch64`/`x86_64` arch names instead of the
 release artifact's `arm64`/`x64`. Workaround until v0.8.8:
 

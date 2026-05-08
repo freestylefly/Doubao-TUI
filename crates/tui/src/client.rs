@@ -338,23 +338,19 @@ fn validate_base_url_security(base_url: &str) -> Result<()> {
             .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
     {
         logging::warn(format!(
-            "Using insecure HTTP base URL because {} is set",
-            ALLOW_INSECURE_HTTP_ENV
+            "Using insecure HTTP base URL because {ALLOW_INSECURE_HTTP_ENV} is set"
         ));
         return Ok(());
     }
 
     if base_url.starts_with("http://") {
         anyhow::bail!(
-            "Refusing insecure base URL '{}'. Use HTTPS or set {}=1 to override for trusted environments.",
-            base_url,
-            ALLOW_INSECURE_HTTP_ENV
+            "Refusing insecure base URL '{base_url}'. Use HTTPS or set {ALLOW_INSECURE_HTTP_ENV}=1 to override for trusted environments."
         );
     }
 
     anyhow::bail!(
-        "Refusing base URL '{}': only HTTPS (or explicitly allowed HTTP) URLs are supported.",
-        base_url,
+        "Refusing base URL '{base_url}': only HTTPS (or explicitly allowed HTTP) URLs are supported.",
     )
 }
 
@@ -1548,16 +1544,15 @@ mod tests {
             cache_control: None,
         };
 
-        for base_url in ["https://example.com/openai/v1"] {
-            let encoded = tool_to_chat_for_base_url(&tool, base_url);
-            assert_eq!(
-                encoded
-                    .get("function")
-                    .and_then(|function| function.get("strict"))
-                    .and_then(Value::as_bool),
-                Some(true)
-            );
-        }
+        let base_url = "https://example.com/openai/v1";
+        let encoded = tool_to_chat_for_base_url(&tool, base_url);
+        assert_eq!(
+            encoded
+                .get("function")
+                .and_then(|function| function.get("strict"))
+                .and_then(Value::as_bool),
+            Some(true)
+        );
     }
 
     #[test]

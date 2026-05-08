@@ -1246,8 +1246,7 @@ fn load_mcp_server_definitions(store: &ConfigStore) -> Vec<McpServerDefinition> 
         Ok(definitions) => definitions,
         Err(err) => {
             eprintln!(
-                "warning: failed to parse persisted MCP server definitions ({}): {}",
-                MCP_SERVER_DEFINITIONS_KEY, err
+                "warning: failed to parse persisted MCP server definitions ({MCP_SERVER_DEFINITIONS_KEY}): {err}"
             );
             Vec::new()
         }
@@ -1523,7 +1522,7 @@ The `doubao` dispatcher delegates interactive sessions to a sibling \
   • npm:    npm install -g doubao-tui            (downloads both binaries)\n\
   • cargo:  cargo install doubao-tui-cli doubao-tui --locked\n\
   • GitHub Releases: download BOTH `doubao-<platform>` AND \
-`doubao-tui-<platform>` from https://github.com/Hmbown/Doubao-TUI/releases/latest \
+`doubao-tui-<platform>` from https://github.com/freestylefly/Doubao-TUI/releases/latest \
 and place them in the same directory.\n\
 \n\
 Or set DOUBAO_TUI_BIN to the absolute path of an existing `doubao-tui` binary.",

@@ -1,0 +1,319 @@
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without the leading v"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish-${{ github.ref }}-${{ github.event.inputs.version || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -Dwarnings
+
+jobs:
+  prepare:
+    name: Prepare release metadata
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version and tag
+        id: meta
+        shell: bash
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" == "push" ]]; then
+            tag="${GITHUB_REF_NAME}"
+            version="${tag#v}"
+          else
+            version="${{ inputs.version }}"
+            tag="v${version}"
+          fi
+
+          if [[ -z "${version}" || "${tag}" != v* ]]; then
+            echo "::error::Publish requires a v* tag or a non-empty workflow_dispatch version input."
+            exit 1
+          fi
+
+          workspace_version="$(grep -E '^version = "' Cargo.toml | head -n1 | sed -E 's/^version = "([^"]+)".*/\1/')"
+          npm_version="$(node -p "require('./npm/doubao-tui/package.json').version")"
+          binary_version="$(node -p "require('./npm/doubao-tui/package.json').doubaoBinaryVersion")"
+
+          if [[ "${workspace_version}" != "${version}" ]]; then
+            echo "::error::Cargo.toml version ${workspace_version} does not match ${version}."
+            exit 1
+          fi
+          if [[ "${npm_version}" != "${version}" ]]; then
+            echo "::error::npm package version ${npm_version} does not match ${version}."
+            exit 1
+          fi
+          if [[ "${binary_version}" != "${version}" ]]; then
+            echo "::error::doubaoBinaryVersion ${binary_version} does not match ${version}."
+            exit 1
+          fi
+
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+
+      - name: Ensure dispatch tag exists
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        shell: bash
+        run: |
+          git fetch --tags --quiet
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null \
+             || git ls-remote --tags origin "refs/tags/${TAG}" | grep -q .; then
+            echo "Tag ${TAG} already exists."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag "${TAG}"
+            git push origin "${TAG}"
+          fi
+
+  parity:
+    name: Release parity
+    needs: prepare
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Install Linux system dependencies
+        run: |
+          for i in 1 2 3 4 5; do
+            sudo apt-get update && break
+            echo "apt-get update failed (attempt $i); retrying in 15s"
+            sleep 15
+          done
+          sudo apt-get install -y libdbus-1-dev pkg-config
+      - uses: Swatinem/rust-cache@v2
+      - name: Version drift
+        run: ./scripts/release/check-versions.sh
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Compile check
+        run: cargo check --workspace --all-targets --locked
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - name: Workspace tests
+        run: cargo test --workspace --all-features --locked
+      - name: Lockfile drift guard
+        run: git diff --exit-code -- Cargo.lock
+
+  build:
+    name: Build ${{ matrix.artifact_name }}
+    needs: [prepare, parity]
+    if: ${{ !cancelled() && (needs.parity.result == 'success' || needs.parity.result == 'skipped') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            binary: doubao
+            artifact_name: doubao-linux-x64
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            binary: doubao
+            artifact_name: doubao-linux-arm64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            binary: doubao
+            artifact_name: doubao-macos-x64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            binary: doubao
+            artifact_name: doubao-macos-arm64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            binary: doubao.exe
+            artifact_name: doubao-windows-x64.exe
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            binary: doubao-tui
+            artifact_name: doubao-tui-linux-x64
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            binary: doubao-tui
+            artifact_name: doubao-tui-linux-arm64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            binary: doubao-tui
+            artifact_name: doubao-tui-macos-x64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            binary: doubao-tui
+            artifact_name: doubao-tui-macos-arm64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            binary: doubao-tui.exe
+            artifact_name: doubao-tui-windows-x64.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          for i in 1 2 3 4 5; do
+            sudo apt-get update && break
+            echo "apt-get update failed (attempt $i); retrying in 15s"
+            sleep 15
+          done
+          sudo apt-get install -y libdbus-1-dev pkg-config
+      - name: Build
+        shell: bash
+        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Stage artifact
+        shell: bash
+        run: |
+          bin_path="target/${{ matrix.target }}/release/${{ matrix.binary }}"
+          if [[ ! -f "${bin_path}" ]]; then
+            echo "Binary not at ${bin_path}; searching target/ for ${{ matrix.binary }}:"
+            find target -name "${{ matrix.binary }}" -type f
+            exit 1
+          fi
+          cp "${bin_path}" "${{ matrix.artifact_name }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_name }}
+
+  release:
+    name: GitHub Release
+    needs: [prepare, build]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Generate checksum manifest
+        shell: bash
+        run: |
+          mkdir -p artifacts/checksums
+          manifest="artifacts/checksums/doubao-artifacts-sha256.txt"
+          : > "${manifest}"
+          while IFS= read -r -d '' file; do
+            hash="$(sha256sum "${file}" | awk '{print $1}')"
+            base="$(basename "${file}")"
+            printf '%s  %s\n' "${hash}" "${base}" >> "${manifest}"
+          done < <(find artifacts -type f ! -path 'artifacts/checksums/*' -print0 | sort -z)
+          cat "${manifest}"
+      - name: Verify asset count
+        shell: bash
+        run: |
+          count="$(find artifacts -type f | wc -l | tr -d ' ')"
+          if [[ "${count}" != "11" ]]; then
+            echo "::error::Expected 10 binaries plus checksum manifest, found ${count} files."
+            find artifacts -type f
+            exit 1
+          fi
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          name: Doubao TUI ${{ needs.prepare.outputs.tag }}
+          files: artifacts/*/*
+          prerelease: false
+          body: |
+            ## Install
+
+            ```bash
+            npm install -g doubao-tui
+            ```
+
+            The npm wrapper downloads the matching `doubao` and `doubao-tui`
+            binaries from this GitHub Release.
+
+            ## Manual Download
+
+            Download both files for your platform and place them in the same
+            directory on `PATH`.
+
+            | Platform | Dispatcher | TUI runtime |
+            |---|---|---|
+            | Linux x64 | `doubao-linux-x64` | `doubao-tui-linux-x64` |
+            | Linux ARM64 | `doubao-linux-arm64` | `doubao-tui-linux-arm64` |
+            | macOS x64 | `doubao-macos-x64` | `doubao-tui-macos-x64` |
+            | macOS ARM64 | `doubao-macos-arm64` | `doubao-tui-macos-arm64` |
+            | Windows x64 | `doubao-windows-x64.exe` | `doubao-tui-windows-x64.exe` |
+
+            ## Verify
+
+            ```bash
+            sha256sum -c doubao-artifacts-sha256.txt
+            ```
+
+            See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md)
+            for release notes.
+
+  publish-npm:
+    name: npm Trusted Publishing
+    needs: [prepare, release]
+    if: ${{ !cancelled() && needs.release.result == 'success' && vars.NPM_TRUSTED_PUBLISHING_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DOUBAO_TUI_GITHUB_REPO: ${{ github.repository }}
+      DOUBAO_TUI_VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Install latest npm
+        run: npm install -g npm@latest
+      - name: Skip if package version already exists
+        id: npm_exists
+        shell: bash
+        run: |
+          if npm view "doubao-tui@${DOUBAO_TUI_VERSION}" version >/dev/null 2>&1; then
+            echo "exists=true" >> "${GITHUB_OUTPUT}"
+            echo "doubao-tui@${DOUBAO_TUI_VERSION} already exists on npm; skipping publish."
+          else
+            echo "exists=false" >> "${GITHUB_OUTPUT}"
+          fi
+      - name: Verify npm wrapper release assets
+        if: steps.npm_exists.outputs.exists == 'false'
+        working-directory: npm/doubao-tui
+        run: npm run release:check
+      - name: Pack smoke
+        if: steps.npm_exists.outputs.exists == 'false'
+        working-directory: npm/doubao-tui
+        run: npm pack --dry-run
+      - name: Publish npm package
+        if: steps.npm_exists.outputs.exists == 'false'
+        working-directory: npm/doubao-tui
+        run: npm publish --access public --provenance

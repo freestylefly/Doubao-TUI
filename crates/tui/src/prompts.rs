@@ -121,8 +121,7 @@ fn load_handoff_block(workspace: &Path) -> Option<String> {
         return None;
     }
     Some(format!(
-        "## Previous Session Handoff\n\nThe previous session in this workspace left a handoff at `{}`. Consider it the first artifact to read on this turn — open blockers, in-flight changes, and recent decisions live there. Update or rewrite it before exiting if state changes materially.\n\n{}",
-        HANDOFF_RELATIVE_PATH, trimmed
+        "## Previous Session Handoff\n\nThe previous session in this workspace left a handoff at `{HANDOFF_RELATIVE_PATH}`. Consider it the first artifact to read on this turn — open blockers, in-flight changes, and recent decisions live there. Update or rewrite it before exiting if state changes materially.\n\n{trimmed}"
     ))
 }
 
@@ -375,7 +374,7 @@ pub fn system_prompt_for_mode_with_context_skills_session_and_approval(
     // `load_project_context_with_parents` auto-generates .doubao/instructions.md
     // when no context file exists, so the fallback should always be available.
     let mut full_prompt = if let Some(project_block) = project_context.as_system_block() {
-        format!("{}\n\n{}", mode_prompt, project_block)
+        format!("{mode_prompt}\n\n{project_block}")
     } else {
         // Extremely unlikely: context generation failed (e.g. filesystem error).
         // Use mode prompt alone rather than panic.
@@ -817,9 +816,9 @@ mod tests {
     #[test]
     fn legacy_constants_still_available() {
         // Verify the old .txt constants still compile and contain expected content
-        assert!(!AGENT_PROMPT.is_empty());
-        assert!(!YOLO_PROMPT.is_empty());
-        assert!(!PLAN_PROMPT.is_empty());
+        assert!(AGENT_PROMPT.starts_with("## Mode: agent"));
+        assert!(YOLO_PROMPT.starts_with("## Mode: yolo"));
+        assert!(PLAN_PROMPT.starts_with("## Mode: plan"));
     }
 
     // ── Cache-prefix stability harness (#263 step 2) ───────────────────────

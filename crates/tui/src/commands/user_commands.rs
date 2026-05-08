@@ -99,7 +99,7 @@ pub fn user_commands_matching(prefix: &str) -> Vec<String> {
     load_user_commands()
         .into_iter()
         .filter(|(name, _)| name.starts_with(&prefix))
-        .map(|(name, _)| format!("/{}", name))
+        .map(|(name, _)| format!("/{name}"))
         .collect()
 }
 

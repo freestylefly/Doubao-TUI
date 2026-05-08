@@ -22,11 +22,11 @@ cargo install doubao-tui-cli --locked   # `doubao` (entry point)
 cargo install doubao-tui     --locked   # `doubao-tui` (TUI binary)
 
 # 3. Homebrew — macOS package manager.
-brew tap Hmbown/doubao-tui
+brew tap freestylefly/doubao-tui
 brew install doubao-tui
 
 # 4. Direct download — no package manager or toolchain.
-#    https://github.com/Hmbown/Doubao-TUI/releases
+#    https://github.com/freestylefly/Doubao-TUI/releases
 #    Prebuilt for Linux x64/ARM64, macOS x64/ARM64, Windows x64.
 ```
 
@@ -34,10 +34,10 @@ brew install doubao-tui
 > `--registry=https://registry.npmmirror.com`, or use the
 > [Cargo mirror](#china--mirror-friendly-installation) below.
 
-[![CI](https://github.com/Hmbown/Doubao-TUI/actions/workflows/ci.yml/badge.svg)](https://github.com/Hmbown/Doubao-TUI/actions/workflows/ci.yml)
+[![CI](https://github.com/freestylefly/Doubao-TUI/actions/workflows/ci.yml/badge.svg)](https://github.com/freestylefly/Doubao-TUI/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/doubao-tui)](https://www.npmjs.com/package/doubao-tui)
 [![crates.io](https://img.shields.io/crates/v/doubao-tui-cli?label=crates.io)](https://crates.io/crates/doubao-tui-cli)
-[DeepWiki project index](https://deepwiki.com/Hmbown/Doubao-TUI)
+[DeepWiki project index](https://deepwiki.com/freestylefly/Doubao-TUI)
 
 ![Doubao TUI screenshot](assets/screenshot.png)
 
@@ -129,7 +129,7 @@ Use a fixed model or fixed thinking level when you want repeatable benchmarking,
 
 ### Linux ARM64 (Raspberry Pi, Asahi, Graviton, HarmonyOS PC)
 
-`npm i -g doubao-tui` works on glibc-based ARM64 Linux from v0.8.8 onward. You can also download prebuilt binaries from the [Releases page](https://github.com/Hmbown/Doubao-TUI/releases) and place them side by side on your `PATH`.
+`npm i -g doubao-tui` works on glibc-based ARM64 Linux from v0.8.8 onward. You can also download prebuilt binaries from the [Releases page](https://github.com/freestylefly/Doubao-TUI/releases) and place them side by side on your `PATH`.
 
 ### China / Mirror-friendly Installation
 
@@ -152,7 +152,7 @@ cargo install doubao-tui     --locked   # provides `doubao-tui`
 doubao --version
 ```
 
-Prebuilt binaries can also be downloaded from [GitHub Releases](https://github.com/Hmbown/Doubao-TUI/releases). Use `DOUBAO_TUI_RELEASE_BASE_URL` for mirrored release assets.
+Prebuilt binaries can also be downloaded from [GitHub Releases](https://github.com/freestylefly/Doubao-TUI/releases). Use `DOUBAO_TUI_RELEASE_BASE_URL` for mirrored release assets.
 
 ### Windows (Scoop)
 
@@ -181,7 +181,7 @@ Works on any Tier-1 Rust target — including musl, riscv64, FreeBSD, and older 
 #   sudo apt-get install -y build-essential pkg-config libdbus-1-dev
 #   sudo dnf install -y gcc make pkgconf-pkg-config dbus-devel
 
-git clone https://github.com/Hmbown/Doubao-TUI.git
+git clone https://github.com/freestylefly/Doubao-TUI.git
 cd Doubao-TUI
 
 cargo install --path crates/cli --locked   # requires Rust 1.88+; provides `doubao`
@@ -458,7 +458,7 @@ This project ships with help from a growing community of contributors:
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests welcome — check the [open issues](https://github.com/Hmbown/Doubao-TUI/issues) for good first contributions.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests welcome — check the [open issues](https://github.com/freestylefly/Doubao-TUI/issues) for good first contributions.
 
 Support: [Buy me a coffee](https://www.buymeacoffee.com/hmbown).
 
@@ -471,4 +471,4 @@ Support: [Buy me a coffee](https://www.buymeacoffee.com/hmbown).
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/chart?repos=Hmbown/Doubao-TUI&type=date&legend=top-left)](https://www.star-history.com/?repos=Hmbown%2FDoubao-TUI&type=date&logscale=&legend=top-left)
+[![Star History Chart](https://api.star-history.com/chart?repos=freestylefly/Doubao-TUI&type=date&legend=top-left)](https://www.star-history.com/?repos=freestylefly%2FDoubao-TUI&type=date&logscale=&legend=top-left)

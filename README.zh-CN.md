@@ -20,18 +20,18 @@ cargo install doubao-tui-cli --locked   # `doubao` 入口
 cargo install doubao-tui     --locked   # `doubao-tui` TUI 二进制
 
 # 3. Homebrew —— macOS 包管理器。
-brew tap Hmbown/doubao-tui
+brew tap freestylefly/doubao-tui
 brew install doubao-tui
 
 # 4. 直接下载 —— 无需任何工具链。
-#    https://github.com/Hmbown/Doubao-TUI/releases
+#    https://github.com/freestylefly/Doubao-TUI/releases
 #    覆盖 Linux x64/ARM64、macOS x64/ARM64、Windows x64
 ```
 
 > 中国大陆访问较慢时，npm 可加 `--registry=https://registry.npmmirror.com`，
 > 或使用下方的 [Cargo 镜像](#中国大陆--镜像友好安装)。
 
-[![CI](https://github.com/Hmbown/Doubao-TUI/actions/workflows/ci.yml/badge.svg)](https://github.com/Hmbown/Doubao-TUI/actions/workflows/ci.yml)
+[![CI](https://github.com/freestylefly/Doubao-TUI/actions/workflows/ci.yml/badge.svg)](https://github.com/freestylefly/Doubao-TUI/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/doubao-tui)](https://www.npmjs.com/package/doubao-tui)
 [![crates.io](https://img.shields.io/crates/v/doubao-tui-cli?label=crates.io)](https://crates.io/crates/doubao-tui-cli)
 
@@ -102,7 +102,7 @@ doubao doctor                          # 验证安装
 
 ### Linux ARM64（HarmonyOS 轻薄本、openEuler、Kylin、树莓派、Graviton 等）
 
-从 v0.8.8 起，`npm i -g doubao-tui` 直接支持 glibc 系的 ARM64 Linux。你也可以从 [Releases 页面](https://github.com/Hmbown/Doubao-TUI/releases) 下载预编译二进制，放到 `PATH` 目录中。
+从 v0.8.8 起，`npm i -g doubao-tui` 直接支持 glibc 系的 ARM64 Linux。你也可以从 [Releases 页面](https://github.com/freestylefly/Doubao-TUI/releases) 下载预编译二进制，放到 `PATH` 目录中。
 
 ### 中国大陆 / 镜像友好安装
 
@@ -125,7 +125,7 @@ cargo install doubao-tui     --locked   # 提供交互式 TUI 伴随二进制
 doubao --version
 ```
 
-也可以直接从 [GitHub Releases](https://github.com/Hmbown/Doubao-TUI/releases) 下载预编译二进制。`DOUBAO_TUI_RELEASE_BASE_URL` 可用于镜像后的 release 资产。
+也可以直接从 [GitHub Releases](https://github.com/freestylefly/Doubao-TUI/releases) 下载预编译二进制。`DOUBAO_TUI_RELEASE_BASE_URL` 可用于镜像后的 release 资产。
 
 ### Windows (Scoop)
 
@@ -152,7 +152,7 @@ doubao --version
 #   sudo apt-get install -y build-essential pkg-config libdbus-1-dev
 #   sudo dnf install -y gcc make pkgconf-pkg-config dbus-devel
 
-git clone https://github.com/Hmbown/Doubao-TUI.git
+git clone https://github.com/freestylefly/Doubao-TUI.git
 cd Doubao-TUI
 
 cargo install --path crates/cli --locked   # 需要 Rust 1.88+；提供 `doubao`
@@ -409,7 +409,7 @@ description: 当 Doubao 需要遵循我的自定义工作流时使用这个技�
 
 ## 贡献
 
-欢迎提交 pull request——请先查看 [CONTRIBUTING.md](CONTRIBUTING.md) 并留意[开放 issue](https://github.com/Hmbown/Doubao-TUI/issues) 中的好入门任务。
+欢迎提交 pull request——请先查看 [CONTRIBUTING.md](CONTRIBUTING.md) 并留意[开放 issue](https://github.com/freestylefly/Doubao-TUI/issues) 中的好入门任务。
 
 *本项目与 Doubao Inc. 无隶属关系。*
 
@@ -419,4 +419,4 @@ description: 当 Doubao 需要遵循我的自定义工作流时使用这个技�
 
 ## Star 历史
 
-[![Star History Chart](https://api.star-history.com/chart?repos=Hmbown/Doubao-TUI&type=date&legend=top-left)](https://www.star-history.com/?repos=Hmbown%2FDoubao-TUI&type=date&logscale=&legend=top-left)
+[![Star History Chart](https://api.star-history.com/chart?repos=freestylefly/Doubao-TUI&type=date&legend=top-left)](https://www.star-history.com/?repos=freestylefly%2FDoubao-TUI&type=date&logscale=&legend=top-left)

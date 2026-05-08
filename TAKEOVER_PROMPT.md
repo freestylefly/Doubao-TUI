@@ -1,6 +1,6 @@
 # v0.8.6 Takeover Prompt — Fresh Doubao Seed Session
 
-You are taking over the v0.8.6 sprint for `github.com/Hmbown/Doubao-TUI`.
+You are taking over the v0.8.6 sprint for `github.com/freestylefly/Doubao-TUI`.
 A previous Doubao session kept getting interrupted because the parent session
 grew too large during long-running work. The user has now pruned local saved
 sessions, but that is only temporary relief. Your job is to stabilize the branch

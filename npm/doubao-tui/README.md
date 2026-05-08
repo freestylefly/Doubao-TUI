@@ -61,14 +61,14 @@ Prebuilt binaries for the GitHub release are downloaded automatically:
 Other platform/architecture combinations (musl, riscv64, FreeBSD, …) aren't
 shipped as prebuilts. The `postinstall` will exit with a clear error pointing
 you at `cargo install doubao-tui-cli doubao-tui --locked` and the full
-[docs/INSTALL.md](https://github.com/Hmbown/Doubao-TUI/blob/main/docs/INSTALL.md)
+[docs/INSTALL.md](https://github.com/freestylefly/Doubao-TUI/blob/main/docs/INSTALL.md)
 build-from-source guide.
 
 ## Configuration
 
 - Default binary version comes from `doubaoBinaryVersion` in `package.json`.
 - Set `DOUBAO_TUI_VERSION` or `DOUBAO_VERSION` to override the release version.
-- Set `DOUBAO_TUI_GITHUB_REPO` or `DOUBAO_GITHUB_REPO` to override the source repo (defaults to `Hmbown/Doubao-TUI`).
+- Set `DOUBAO_TUI_GITHUB_REPO` or `DOUBAO_GITHUB_REPO` to override the source repo (defaults to `freestylefly/Doubao-TUI`).
 - Set `DOUBAO_TUI_FORCE_DOWNLOAD=1` to force download even when the cached binary is already present.
 - Set `DOUBAO_TUI_DISABLE_INSTALL=1` to skip install-time download.
 - Set `DOUBAO_TUI_OPTIONAL_INSTALL=1` to make the `postinstall` step warn and exit `0` on download/extract errors instead of failing `npm install` (useful in CI matrices).

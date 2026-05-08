@@ -406,7 +406,7 @@ fn build_list_lines(
 ) -> Vec<Line<'static>> {
     let mut lines = Vec::new();
     let header = if search_mode {
-        format!("/{}", search_input)
+        format!("/{search_input}")
     } else {
         format!("Sort: {sort_label} | / search | s sort | d delete")
     };
@@ -499,7 +499,7 @@ fn build_preview_lines(session: &SavedSession) -> Vec<String> {
         session.metadata.message_count, session.metadata.model
     ));
     if let Some(mode) = session.metadata.mode.as_deref() {
-        out.push(format!("Mode: {}", mode));
+        out.push(format!("Mode: {mode}"));
     }
     out.push("".to_string());
 
@@ -627,9 +627,7 @@ mod tests {
             let rendered_width: usize = line.spans.iter().map(|span| span.content.width()).sum();
             assert!(
                 rendered_width <= width as usize,
-                "line width {} exceeded pane width {}",
-                rendered_width,
-                width
+                "line width {rendered_width} exceeded pane width {width}"
             );
         }
     }

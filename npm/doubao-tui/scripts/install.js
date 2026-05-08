@@ -83,7 +83,7 @@ function resolvePackageVersion() {
 }
 
 function resolveRepo() {
-  return process.env.DOUBAO_TUI_GITHUB_REPO || process.env.DOUBAO_GITHUB_REPO || "Hmbown/Doubao-TUI";
+  return process.env.DOUBAO_TUI_GITHUB_REPO || process.env.DOUBAO_GITHUB_REPO || "freestylefly/Doubao-TUI";
 }
 
 function binaryPaths() {
@@ -484,14 +484,6 @@ function httpRequest(rawUrl, opts = {}) {
       try {
         req = client.request(reqOptions, (response) => {
           res = response;
-          armStallTimer();
-          response.on("data", () => {
-            armStallTimer();
-          });
-          response.on("end", () => {
-            cleanup();
-          });
-          response.on("error", (err) => fail(err));
 
           const status = response.statusCode || 0;
           if (status >= 300 && status < 400 && response.headers.location) {
@@ -512,6 +504,7 @@ function httpRequest(rawUrl, opts = {}) {
           }
           if (settled) return;
           settled = true;
+          cleanup();
           // Hand the live response stream to the caller.
           resolve({ redirect: null, response });
         });
@@ -738,13 +731,30 @@ async function followRedirects(url, opts) {
   throw new NonRetryableError(`too many redirects starting at ${url}`);
 }
 
-function streamToFile(response, destination, progress) {
+function streamToFile(response, destination, progress, options = {}) {
   return new Promise((resolve, reject) => {
     const sink = createWriteStream(destination);
     let done = false;
+    const totalTimeoutMs = options.totalTimeoutMs || 0;
+    const stallMs = options.stallMs || 0;
+    let totalTimer = null;
+    let stallTimer = null;
+
+    const cleanup = () => {
+      if (totalTimer) {
+        clearTimeout(totalTimer);
+        totalTimer = null;
+      }
+      if (stallTimer) {
+        clearTimeout(stallTimer);
+        stallTimer = null;
+      }
+    };
+
     const finish = (err) => {
       if (done) return;
       done = true;
+      cleanup();
       if (err) {
         sink.destroy();
         reject(err);
@@ -752,7 +762,39 @@ function streamToFile(response, destination, progress) {
         resolve();
       }
     };
+
+    const fail = (err) => {
+      try {
+        response.destroy(err);
+      } catch {
+        // ignore
+      }
+      finish(err);
+    };
+
+    const armStallTimer = () => {
+      if (stallMs <= 0) return;
+      if (stallTimer) clearTimeout(stallTimer);
+      stallTimer = setTimeout(() => {
+        fail(new DownloadTimeoutError(
+          `download stalled — no bytes received for ${stallMs} ms ` +
+          `(set DOUBAO_TUI_DOWNLOAD_STALL_MS to raise it; total budget is ${totalTimeoutMs} ms)`,
+        ));
+      }, stallMs);
+    };
+
+    if (totalTimeoutMs > 0) {
+      totalTimer = setTimeout(() => {
+        fail(new DownloadTimeoutError(
+          `download exceeded total timeout of ${totalTimeoutMs} ms ` +
+          `(set DOUBAO_TUI_DOWNLOAD_TIMEOUT_MS to raise it; current stall budget is ${stallMs} ms)`,
+        ));
+      }, totalTimeoutMs);
+    }
+    armStallTimer();
+
     response.on("data", (chunk) => {
+      armStallTimer();
       if (progress) progress.onChunk(chunk.length);
     });
     response.on("error", (err) => finish(err));
@@ -778,7 +820,10 @@ async function download(url, destination, options = {}) {
       logInfo(`retry attempt ${attempt}/${MAX_ATTEMPTS} for ${assetName}`);
     }
     try {
-      await streamToFile(response, destination, progress);
+      await streamToFile(response, destination, progress, {
+        totalTimeoutMs: downloadTimeoutMs(),
+        stallMs: downloadStallMs(),
+      });
     } catch (err) {
       // Ensure we don't leave a partial file confusing future attempts.
       try {
@@ -800,24 +845,74 @@ async function downloadText(url) {
     });
     const response = result.response;
     response.setEncoding("utf8");
-    // NOTE: do NOT use `for await (const chunk of response)` here.
-    // `httpRequest` attaches a `data` listener on the response to re-arm
-    // the stall timer, which puts the stream in flowing mode. The async
-    // iterator expects paused mode and will silently miss every chunk —
-    // this manifested as an empty checksum manifest in the npm wrapper
-    // smoke test ("Checksum manifest is missing <asset>"). Subscribing
-    // to `data` events directly stacks alongside the stall listener and
-    // both fire per chunk, so we collect the body correctly without
-    // disturbing the stall detection.
     return new Promise((resolve, reject) => {
       const chunks = [];
+      const totalTimeoutMs = downloadTimeoutMs();
+      const stallMs = downloadStallMs();
+      let totalTimer = null;
+      let stallTimer = null;
+      let done = false;
+
+      const cleanup = () => {
+        if (totalTimer) {
+          clearTimeout(totalTimer);
+          totalTimer = null;
+        }
+        if (stallTimer) {
+          clearTimeout(stallTimer);
+          stallTimer = null;
+        }
+      };
+
+      const finish = (err, text) => {
+        if (done) return;
+        done = true;
+        cleanup();
+        if (err) {
+          reject(err);
+        } else {
+          resolve(text);
+        }
+      };
+
+      const fail = (err) => {
+        try {
+          response.destroy(err);
+        } catch {
+          // ignore
+        }
+        finish(err);
+      };
+
+      const armStallTimer = () => {
+        if (stallMs <= 0) return;
+        if (stallTimer) clearTimeout(stallTimer);
+        stallTimer = setTimeout(() => {
+          fail(new DownloadTimeoutError(
+            `download stalled — no bytes received for ${stallMs} ms ` +
+            `(set DOUBAO_TUI_DOWNLOAD_STALL_MS to raise it; total budget is ${totalTimeoutMs} ms)`,
+          ));
+        }, stallMs);
+      };
+
+      if (totalTimeoutMs > 0) {
+        totalTimer = setTimeout(() => {
+          fail(new DownloadTimeoutError(
+            `download exceeded total timeout of ${totalTimeoutMs} ms ` +
+            `(set DOUBAO_TUI_DOWNLOAD_TIMEOUT_MS to raise it; current stall budget is ${stallMs} ms)`,
+          ));
+        }, totalTimeoutMs);
+      }
+      armStallTimer();
+
       response.on("data", (chunk) => {
+        armStallTimer();
         chunks.push(chunk);
       });
       response.on("end", () => {
-        resolve(chunks.join(""));
+        finish(null, chunks.join(""));
       });
-      response.on("error", reject);
+      response.on("error", (err) => finish(err));
     });
   });
 }

@@ -175,7 +175,7 @@ fn render_sidebar_plan(f: &mut Frame, area: Rect, app: &App) {
                 pct
             );
             lines.push(Line::from(Span::styled(
-                format!("  tokens: {used}/{budget} {}", bar),
+                format!("  tokens: {used}/{budget} {bar}"),
                 Style::default().fg(palette::TEXT_MUTED),
             )));
         }
@@ -701,7 +701,7 @@ fn render_context_panel(f: &mut Frame, area: Rect, app: &App) {
     // ── LSP ──────────────────────────────────────────────────────
     let lsp_label = if app.lsp_enabled { "on" } else { "off" };
     lines.push(Line::from(Span::styled(
-        format!("lsp: {}", lsp_label),
+        format!("lsp: {lsp_label}"),
         Style::default().fg(palette::TEXT_MUTED),
     )));
 
@@ -727,7 +727,7 @@ fn render_context_panel(f: &mut Frame, area: Rect, app: &App) {
                 } else if bytes >= 1024 {
                     format!("{:.1} KB", bytes as f64 / 1024.0)
                 } else {
-                    format!("{} B", bytes)
+                    format!("{bytes} B")
                 }
             })
             .unwrap_or_else(|_| "—".to_string());
@@ -952,7 +952,7 @@ mod tests {
         };
         let text = lines_to_text(&subagent_navigator_lines(&summary, 64));
 
-        assert!(!text[0].contains("No agents"), "header: {:?}", text);
+        assert!(!text[0].contains("No agents"), "header: {text:?}");
         assert!(
             text.iter()
                 .any(|line| line.contains("RLM foreground work active")),

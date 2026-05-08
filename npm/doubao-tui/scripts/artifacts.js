@@ -56,12 +56,12 @@ function unsupportedBuildHint() {
     "",
     "Or build from a checkout:",
     "",
-    "  git clone https://github.com/Hmbown/Doubao-TUI.git",
+    "  git clone https://github.com/freestylefly/Doubao-TUI.git",
     "  cd Doubao-TUI",
     "  cargo install --path crates/cli --locked",
     "  cargo install --path crates/tui --locked",
     "",
-    "See https://github.com/Hmbown/Doubao-TUI/blob/main/docs/INSTALL.md",
+    "See https://github.com/freestylefly/Doubao-TUI/blob/main/docs/INSTALL.md",
     "for cross-compilation, mirror, and Linux ARM64 specifics.",
   ].join("\n");
 }
@@ -70,7 +70,7 @@ function executableName(base, platform) {
   return platform === "win32" ? `${base}.exe` : base;
 }
 
-function releaseBaseUrl(version, repo = "Hmbown/Doubao-TUI") {
+function releaseBaseUrl(version, repo = "freestylefly/Doubao-TUI") {
   const override =
     process.env.DOUBAO_TUI_RELEASE_BASE_URL || process.env.DOUBAO_RELEASE_BASE_URL;
   if (override) {
@@ -80,11 +80,11 @@ function releaseBaseUrl(version, repo = "Hmbown/Doubao-TUI") {
   return `https://github.com/${repo}/releases/download/v${version}/`;
 }
 
-function releaseAssetUrl(baseName, version, repo = "Hmbown/Doubao-TUI") {
+function releaseAssetUrl(baseName, version, repo = "freestylefly/Doubao-TUI") {
   return new URL(baseName, releaseBaseUrl(version, repo)).toString();
 }
 
-function checksumManifestUrl(version, repo = "Hmbown/Doubao-TUI") {
+function checksumManifestUrl(version, repo = "freestylefly/Doubao-TUI") {
   return releaseAssetUrl(CHECKSUM_MANIFEST, version, repo);
 }
 

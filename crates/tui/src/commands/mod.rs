@@ -889,8 +889,7 @@ mod tests {
             for alias in command.aliases {
                 assert!(
                     !names.contains(alias),
-                    "alias /{} collides with a command name",
-                    alias
+                    "alias /{alias} collides with a command name"
                 );
                 assert!(aliases.insert(*alias), "duplicate command alias /{alias}");
             }

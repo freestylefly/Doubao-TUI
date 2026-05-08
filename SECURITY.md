@@ -11,7 +11,7 @@ Only the latest stable release receives security patches. No backports to older 
 | latest stable | :white_check_mark: |
 | < latest | :x: |
 
-Check the [releases page](https://github.com/Hmbown/Doubao-TUI/releases) for the current version.
+Check the [releases page](https://github.com/freestylefly/Doubao-TUI/releases) for the current version.
 
 ## Reporting a Vulnerability
 
@@ -20,7 +20,7 @@ Check the [releases page](https://github.com/Hmbown/Doubao-TUI/releases) for the
 Report privately via one of:
 
 - **Email**: [hmbown.dev@gmail.com](mailto:hmbown.dev@gmail.com) — include `[SECURITY]` in the subject line
-- **GitHub private advisory**: [github.com/Hmbown/Doubao-TUI/security/advisories/new](https://github.com/Hmbown/Doubao-TUI/security/advisories/new)
+- **GitHub private advisory**: [github.com/freestylefly/Doubao-TUI/security/advisories/new](https://github.com/freestylefly/Doubao-TUI/security/advisories/new)
 
 Include in your report:
 

@@ -135,13 +135,15 @@ The publish helper is idempotent for reruns: already-published crate versions ar
 
 ## GitHub Release Assets
 
-`.github/workflows/release.yml` builds these binaries:
+`.github/workflows/publish.yml` builds these binaries:
 
 - `doubao-linux-x64`
+- `doubao-linux-arm64`
 - `doubao-macos-x64`
 - `doubao-macos-arm64`
 - `doubao-windows-x64.exe`
 - `doubao-tui-linux-x64`
+- `doubao-tui-linux-arm64`
 - `doubao-tui-macos-x64`
 - `doubao-tui-macos-arm64`
 - `doubao-tui-windows-x64.exe`
@@ -151,34 +153,41 @@ release verification script both depend on that checksum manifest.
 
 ## npm Wrapper Release
 
-**The npm publish step is manual.** `release.yml` no longer runs `npm publish`
-because the npm account requires 2FA OTP on every publish, and an automation
-token that bypasses 2FA has not been provisioned. The GitHub Release flow
-remains fully automated; only the npm wrapper publish requires a developer
-on a workstation with `npm login` and an authenticator app.
+`publish.yml` contains the npm Trusted Publishing job, but it is gated behind
+the repository variable `NPM_TRUSTED_PUBLISHING_ENABLED=true`. Keep that
+variable unset for the first release, publish the package once from a logged-in
+developer machine to claim the package name, then add the Trusted Publisher in
+npm and enable the repository variable for later tags.
 
 ### Steps
 
 1. Set the npm package version in [npm/doubao-tui/package.json](../npm/doubao-tui/package.json) to match the workspace `Cargo.toml`. CI's version-drift guard will catch mismatches before tag.
 2. Set `doubaoBinaryVersion` to the GitHub release tag that should supply binaries.
-3. Push the version bump to `main`. `auto-tag.yml` creates the matching `vX.Y.Z` tag, and `release.yml` builds the binary matrix and drafts the GitHub Release.
-4. **Wait for the GitHub Release to finalize** with all eight signed binaries plus `doubao-artifacts-sha256.txt`. The npm `prepublishOnly` hook (`scripts/verify-release-assets.js`) requires every asset to be present.
-5. From a developer machine, publish the npm wrapper manually:
+3. Push the version bump to `main`. `auto-tag.yml` creates the matching `vX.Y.Z` tag, and `publish.yml` builds the binary matrix and publishes the GitHub Release.
+4. **Wait for the GitHub Release to finalize** with all ten binaries plus `doubao-artifacts-sha256.txt`. The npm `prepublishOnly` hook (`scripts/verify-release-assets.js`) requires every asset to be present.
+5. For the first release only, publish the npm wrapper manually:
 
 ```bash
 cd npm/doubao-tui
 npm publish --access public
-# (you will be prompted for the npm OTP from your authenticator)
 ```
 
-### Why not automated?
+6. In npm, configure Trusted Publishing for package `doubao-tui`:
+   - GitHub user/org: `freestylefly`
+   - Repository: `Doubao-TUI`
+   - Workflow filename: `publish.yml`
+7. Set the GitHub repository variable `NPM_TRUSTED_PUBLISHING_ENABLED=true`.
+   Future `v*` tags will publish npm automatically after the GitHub Release
+   assets pass verification.
 
-- `release.yml`'s old `publish-npm` job used `secrets.NPM_TOKEN`, but npm's 2FA-by-default policy means a publish token must be either an automation token with "Bypass 2FA for token authentication" enabled OR an account-level 2FA-disabled state. We don't have either configured.
-- The standalone `publish-npm.yml` and `crates-publish.yml` workflows have been removed; no inert automation plumbing remains. A future move to npm Trusted Publishing (OIDC) would re-introduce a dedicated workflow at that point.
+### Trusted Publishing requirements
 
-### If you fix the token later
-
-To re-enable automated publish: provision an npm automation token with "Bypass 2FA for token authentication" enabled (or set up npm Trusted Publishing via OIDC), store the corresponding secret on the repo, and re-add a `publish-npm` job to `release.yml` (or a dedicated workflow) along with reverting this section's "manual" framing.
+- The workflow uses `id-token: write`, Node 24, and `npm@latest`.
+- `npm/doubao-tui/package.json` must keep its repository URL on
+  `https://github.com/freestylefly/Doubao-TUI.git`; npm matches this metadata
+  to the trusted GitHub workflow.
+- The npm job checks whether `doubao-tui@X.Y.Z` already exists and skips
+  publishing on reruns.
 
 ## Recovery and Rollback
 
@@ -186,7 +195,7 @@ To re-enable automated publish: provision an npm automation token with "Bypass 2
   - rerun `./scripts/release/publish-crates.sh publish`
   - already-published crate versions will be skipped
 - GitHub assets missing or checksum manifest incomplete:
-  - fix `.github/workflows/release.yml`
+  - fix `.github/workflows/publish.yml`
   - retag or upload corrected assets before `npm publish`
 - npm packaging-only problem:
   - bump only the npm package version
